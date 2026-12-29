@@ -1,0 +1,7 @@
+{
+  "name": "upi-payment-reliability",
+  "private": true,
+  "type": "module",
+  "scripts": {"sql": "node scripts/run_sql.mjs"},
+  "dependencies": {"@electric-sql/pglite": "0.3.14"}
+}
