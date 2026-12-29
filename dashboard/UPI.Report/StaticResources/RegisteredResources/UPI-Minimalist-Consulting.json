@@ -1,0 +1,37 @@
+{
+  "name": "UPI Minimalist Consulting",
+  "dataColors": [
+    "#2563EB",
+    "#64748B",
+    "#8BA6CC",
+    "#B45309"
+  ],
+  "foreground": "#172B4D",
+  "background": "#FFFFFF",
+  "tableAccent": "#2563EB",
+  "good": "#2563EB",
+  "neutral": "#64748B",
+  "bad": "#B45309",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#64748B"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 15,
+      "color": "#172B4D"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 28,
+      "color": "#172B4D"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#172B4D"
+    }
+  }
+}

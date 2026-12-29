@@ -1,0 +1,29 @@
+EVALUATE
+ROW (
+    "Attempts", [Attempts],
+    "Successful attempts", [Successful Attempts],
+    "Success rate", [Attempt Success Rate],
+    "Failed attempt INR", [Failed Attempt INR],
+    "Payments", [Payments],
+    "Successful payments", [Successful Payments],
+    "Eligible INR", [Route Eligible INR],
+    "Risk events", [Failure Runs],
+    "Mature events", [Mature Runs],
+    "Quiet events", [Quiet Runs],
+    "Matched pairs", [Matched Pair Count],
+    "Quiet exposed", SUM ( MatchedPairs[quiet_exposed] ),
+    "Quiet controls", SUM ( MatchedPairs[quiet_control] )
+)
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimBank[bank_name],
+    DimMerchant[city],
+    "Attempts", [Attempts],
+    "Successes", [Successful Attempts],
+    "Eligible INR", [Route Eligible INR]
+)
+EVALUATE
+SUMMARIZECOLUMNS (
+    Scenario[Rate],
+    "Recoverable INR", [Recoverable INR]
+)

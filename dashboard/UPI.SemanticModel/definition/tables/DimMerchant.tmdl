@@ -1,0 +1,25 @@
+table DimMerchant
+
+	column merchant_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column size_tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: size_tier
+
+	partition DimMerchant = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "\DimMerchant.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)), Typed = Table.TransformColumnTypes(Nulls, {{"merchant_id", Int64.Type}, {"city", type text}, {"category", type text}, {"size_tier", type text}}, "en-US") in Typed

@@ -1,0 +1,50 @@
+table FactRisk
+	isHidden
+
+	measure 'Failure Runs' = COUNTROWS(FactRisk)
+		formatString: #,0
+
+	measure 'Flagged Merchants' = DISTINCTCOUNT(FactRisk[merchant_id])
+		formatString: #,0
+
+	measure 'Mature Runs' = SUM(FactRisk[mature])
+		formatString: #,0
+
+	measure 'Quiet Runs' = SUM(FactRisk[quiet])
+		formatString: #,0
+
+	measure 'Quiet Run Rate' = DIVIDE([Quiet Runs], [Mature Runs])
+		formatString: 0.00%
+
+	measure 'Last Seen IST' = MAX(FactRisk[last_seen])
+		formatString: dd MMM yyyy HH:mm
+
+	column merchant_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+	column date_key
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column mature
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: mature
+
+	column quiet
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quiet
+
+	column last_seen
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: last_seen
+		formatString: dd MMM yyyy HH:mm
+
+	partition FactRisk = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "\FactRisk.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)), Typed = Table.TransformColumnTypes(Nulls, {{"merchant_id", Int64.Type}, {"date_key", Int64.Type}, {"mature", Int64.Type}, {"quiet", Int64.Type}, {"last_seen", type datetime}}, "en-US") in Typed

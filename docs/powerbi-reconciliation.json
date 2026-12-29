@@ -1,0 +1,26 @@
+{
+    "status":  "passed",
+    "engine":  "Power BI Desktop local Analysis Services",
+    "dax_values":  {
+                       "attempts":  188505,
+                       "successful_attempts":  174234,
+                       "success_rate":  0.92429378531073447,
+                       "failed_attempt_inr":  5856420.59,
+                       "payments":  185081,
+                       "successful_payments":  174234,
+                       "eligible_inr":  494277.01,
+                       "risk_events":  362,
+                       "flagged_merchants":  246,
+                       "flagged_route_principal":  291489.7,
+                       "mature_risk_events":  335,
+                       "quiet_events":  60,
+                       "matched_pairs":  138,
+                       "quiet_exposed_matched":  29,
+                       "quiet_control_matched":  0,
+                       "route_a_attempts":  75794,
+                       "route_a_successes":  69625,
+                       "recovery_20":  98855.4,
+                       "recovery_35":  172996.95,
+                       "recovery_50":  247138.51
+                   }
+}

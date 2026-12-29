@@ -1,0 +1,4 @@
+expression DataFolder = "C:\UPI\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 530b9212-9372-4fbf-8238-c683c32a2bb1
+
+	annotation PBI_ResultType = Text

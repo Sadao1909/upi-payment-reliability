@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "UPI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d37fd050-a402-4412-93a5-fc1f8db77960"
+  }
+}

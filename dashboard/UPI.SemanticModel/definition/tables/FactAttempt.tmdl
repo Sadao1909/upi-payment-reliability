@@ -1,0 +1,82 @@
+table FactAttempt
+	isHidden
+
+	measure 'Attempts' = COUNTROWS(FactAttempt)
+		formatString: #,0
+
+	measure 'Successful Attempts' = CALCULATE([Attempts], KEEPFILTERS(DimReason[failure_class] = "Approved"))
+		formatString: #,0
+
+	measure 'Attempt Success Rate' = DIVIDE(CALCULATE([Successful Attempts], REMOVEFILTERS(DimReason)), CALCULATE([Attempts], REMOVEFILTERS(DimReason)))
+		formatString: 0.00%
+
+	measure 'Failed Attempts' = CALCULATE([Attempts], KEEPFILTERS(DimReason[failure_class] <> "Approved"))
+		formatString: #,0
+
+	measure 'Failed Attempt INR' = DIVIDE(CALCULATE(SUM(FactAttempt[amount_paise]), KEEPFILTERS(DimReason[failure_class] <> "Approved")), 100)
+		formatString: "₹"#,0.00
+
+	measure 'Payments' = SUM(FactAttempt[payment_terminal])
+		formatString: #,0
+
+	measure 'Successful Payments' = CALCULATE([Payments], KEEPFILTERS(DimReason[failure_class] = "Approved"))
+		formatString: #,0
+
+	measure 'Route Eligible INR' = DIVIDE(SUM(FactAttempt[recovery_paise]), 100)
+		formatString: "₹"#,0.00
+
+	measure 'Recovery Rate' = IF(ISFILTERED(Scenario[Rate]), DIVIDE(MAX(Scenario[Rate]), 100), 0.35)
+		formatString: 0.00%
+
+	measure 'Recoverable INR' = ROUND([Route Eligible INR] * [Recovery Rate], 2)
+		formatString: "₹"#,0.00
+
+	measure 'Route Principal for Flagged Merchant' = CALCULATE([Route Eligible INR], KEEPFILTERS(TREATAS(VALUES(FactRisk[merchant_id]), DimMerchant[merchant_id])))
+		formatString: "₹"#,0.00
+
+	measure 'Technical Decline Rate' = DIVIDE(CALCULATE([Attempts], DimReason[failure_class] = "Technical"), [Attempts])
+		formatString: 0.00%
+
+	column merchant_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+	column date_key
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column hour
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: hour
+
+	column bank_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bank_name
+
+	column failure_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+	column amount_paise
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: amount_paise
+
+	column payment_terminal
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_terminal
+
+	column recovery_paise
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: recovery_paise
+
+	partition FactAttempt = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "\FactAttempt.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)), Typed = Table.TransformColumnTypes(Nulls, {{"merchant_id", Int64.Type}, {"date_key", Int64.Type}, {"hour", Int64.Type}, {"bank_name", type text}, {"failure_reason", type text}, {"amount_paise", Int64.Type}, {"payment_terminal", Int64.Type}, {"recovery_paise", Int64.Type}}, "en-US") in Typed

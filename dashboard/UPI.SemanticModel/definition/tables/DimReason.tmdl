@@ -1,0 +1,15 @@
+table DimReason
+
+	column failure_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+	column failure_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: failure_class
+
+	partition DimReason = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "\DimReason.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)), Typed = Table.TransformColumnTypes(Nulls, {{"failure_reason", type text}, {"failure_class", type text}}, "en-US") in Typed

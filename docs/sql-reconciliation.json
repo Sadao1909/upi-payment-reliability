@@ -1,0 +1,219 @@
+{
+  "status": "passed",
+  "engine": "PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+  "row_matches": {
+    "bank": 4,
+    "bank_hour": 96,
+    "city": 5,
+    "hour": 24,
+    "week": 13,
+    "failure_reasons": 5,
+    "matched_pairs": 138,
+    "risk_events": 362
+  },
+  "additional_checks": [
+    "headline counts, rate and integer paise",
+    "unique payment totals and settled payments",
+    "three route recovery scenarios and eligible principal",
+    "four-member NPCI volume and weighted rates",
+    "zero invalid retries"
+  ],
+  "query_benchmark": {
+    "query": "SELECT * FROM transactions WHERE merchant_id = 30 AND elapsed >= 3000000 ORDER BY elapsed, transaction_id",
+    "iterations": 7,
+    "unindexed": {
+      "median_ms": 77.95460000000094,
+      "plan": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 10000005936.69,
+            "Total Cost": 10000005937.48,
+            "Plan Rows": 316,
+            "Plan Width": 92,
+            "Actual Startup Time": 56.151,
+            "Actual Total Time": 56.354,
+            "Actual Rows": 274,
+            "Actual Loops": 1,
+            "Sort Key": [
+              "elapsed",
+              "transaction_id"
+            ],
+            "Sort Method": "quicksort",
+            "Sort Space Used": 49,
+            "Sort Space Type": "Memory",
+            "Shared Hit Blocks": 3096,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "transactions",
+                "Alias": "transactions",
+                "Startup Cost": 10000000000,
+                "Total Cost": 10000005923.58,
+                "Plan Rows": 316,
+                "Plan Width": 92,
+                "Actual Startup Time": 21.226,
+                "Actual Total Time": 55.567,
+                "Actual Rows": 274,
+                "Actual Loops": 1,
+                "Filter": "((elapsed >= 3000000) AND (merchant_id = 30))",
+                "Rows Removed by Filter": 188231,
+                "Shared Hit Blocks": 3096,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.26,
+          "Triggers": [],
+          "Execution Time": 56.719
+        }
+      ]
+    },
+    "indexed": {
+      "median_ms": 19.517700000000332,
+      "plan": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 536.32,
+            "Total Cost": 536.72,
+            "Plan Rows": 161,
+            "Plan Width": 92,
+            "Actual Startup Time": 1.566,
+            "Actual Total Time": 1.758,
+            "Actual Rows": 274,
+            "Actual Loops": 1,
+            "Sort Key": [
+              "elapsed",
+              "transaction_id"
+            ],
+            "Sort Method": "quicksort",
+            "Sort Space Used": 49,
+            "Sort Space Type": "Memory",
+            "Shared Hit Blocks": 251,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Bitmap Heap Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "transactions",
+                "Alias": "transactions",
+                "Startup Cost": 6.07,
+                "Total Cost": 530.42,
+                "Plan Rows": 161,
+                "Plan Width": 92,
+                "Actual Startup Time": 0.185,
+                "Actual Total Time": 1.116,
+                "Actual Rows": 274,
+                "Actual Loops": 1,
+                "Recheck Cond": "((merchant_id = 30) AND (elapsed >= 3000000))",
+                "Rows Removed by Index Recheck": 0,
+                "Exact Heap Blocks": 247,
+                "Lossy Heap Blocks": 0,
+                "Shared Hit Blocks": 251,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Index Name": "transactions_merchant_order",
+                    "Startup Cost": 0,
+                    "Total Cost": 6.03,
+                    "Plan Rows": 161,
+                    "Plan Width": 0,
+                    "Actual Startup Time": 0.101,
+                    "Actual Total Time": 0.102,
+                    "Actual Rows": 274,
+                    "Actual Loops": 1,
+                    "Index Cond": "((merchant_id = 30) AND (elapsed >= 3000000))",
+                    "Shared Hit Blocks": 4,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.262,
+          "Triggers": [],
+          "Execution Time": 1.993
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+relationship b83db697-60fb-5a28-bb0d-449656e3c043
+	fromColumn: FactAttempt.date_key
+	toColumn: DimDate.date_key
+
+relationship d69c9fe4-33f7-5f07-b1d9-4477b922f807
+	fromColumn: FactAttempt.merchant_id
+	toColumn: DimMerchant.merchant_id
+
+relationship 4fb6d3dd-279f-5b22-8227-39621280c60a
+	fromColumn: FactAttempt.bank_name
+	toColumn: DimBank.bank_name
+
+relationship 7205d276-a8ae-55e6-ae09-96c37c5cb74a
+	fromColumn: FactAttempt.failure_reason
+	toColumn: DimReason.failure_reason
+
+relationship 1d060841-003e-57fa-8102-cb91c8e759be
+	fromColumn: FactRisk.date_key
+	toColumn: DimDate.date_key
+
+relationship fc756513-b0e5-5653-a677-40c9048a041e
+	fromColumn: FactRisk.merchant_id
+	toColumn: DimMerchant.merchant_id

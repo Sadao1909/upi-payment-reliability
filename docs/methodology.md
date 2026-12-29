@@ -1,0 +1,31 @@
+# Data and measurement
+
+## Simulation and calibration
+
+The source is NPCI’s **UPI Remitter Members – Top 50 Members, August 2025** table. The snapshot keeps four members that span a useful range of reported business and technical decline rates. Route A–D take baseline business and technical probabilities from the CSV order, with independently assigned synthetic route shares. The mapping calibrates a fictional route. Actual bank volumes, bank reliability rankings and the NPCI period should not be inferred from the simulator. Displayed NPCI approval is descriptive. Simulated baseline approval is the complement of the two decline probabilities, avoiding small published rounding discrepancies.
+
+| Component | Rule |
+| --- | --- |
+| Randomization | NumPy default generator, seed 42. One frozen 90-day window from 1 January through 31 March 2026, interpreted as IST. |
+| Merchants | 500 fictional merchants. Cities are Bengaluru, Delhi, Lucknow, Mumbai and Pune. Categories are food, grocery, retail and services. City and category are sampled uniformly. Lognormal intensity with log SD 0.65 determines volume weights and three equal-count size tiers. |
+| Initial payments | 205,000 candidates. Merchant chosen by intensity. Routes A–D sampled with probabilities 40%, 30%, 20% and 10%. Date uniform. Hour weights are 0.28 plus a Gaussian-shaped evening peak centered at 19:00 with scale 4 hours. Minute and second offsets are uniform within hour. Amounts follow lognormal with log mean 5.5 and log SD 1, rounded to integer paise and floored at one paisa. |
+| Baseline failure | Per-route business and technical probabilities from NPCI BD and TD, respectively. Technical probability is multiplied by 1.25 from 18:00 through 23:59. One outcome draw applies technical probability first, then business probability split 62% insufficient funds and 38% wrong PIN. Baseline technical failures are route timeouts. |
+| Incident stress | 40 two-hour bank incidents and 300 one-day merchant incidents. Starts and recipients sampled uniformly. Overlapping incidents take the merchant connection label. Incident TD probability is 65% and BD uses its base probability. |
+| Retries | At most one retry, exactly 45 seconds later within the observation window. Retry probability 60% for bank down and route timeout, 22% for other failures. Same payment reference, amount, merchant and route. Retry success probability 35% bank down, 72% route timeout, 22% merchant connection, 50% insufficient funds and 76% wrong PIN. A failed retry retains the initial reason. |
+| Planted inactivity | For each merchant with a candidate three-failure run, draw once at the first trigger with a 25% probability of suppressing every later attempt. Preserve attempts through the trigger, including valid same-second ordering. This removed 20,279 candidate attempts from 63 merchants. The treatment ledger is local and is excluded from ranking, matching and Power BI. |
+| Geography | No city-specific outcome probabilities. Small relative differences are mix and sampling variation. |
+| Ordering | Ascending IST second, then payment and attempt number for candidate ID assignment. Observed IDs retain gaps after suppression. |
+
+## KPIs and filters
+
+- **Attempt success** equals successful attempts divided by all attempts. **Eventual success** equals successful terminal attempts divided by all terminal attempts. Retry chains have a distinct payment reference and one terminal row. Failed attempt value may count the same payment on each failed retry.
+- **Technical decline** is bank down, route timeout or merchant connection. The hourly heatmap uses technical decline count divided by attempts in the cell. Calendar week buckets begin on Thursdays at 00:00 IST from 1 January. The final week is partial.
+- **Run index** is the third consecutive failed attempt per merchant. Success resets the streak. A four-failure run emits one event at failure three. The immediately subsequent attempt can occur at the same second with a larger transaction ID.
+- **Quiet** means zero observed attempts after the trigger through and including exactly seven days later. The next attempt at the boundary disproves inactivity. A window ending at the exclusive 1 April boundary is censored. The watchlist includes censored events with no quiet label. A merchant may have more than one run.
+- **Matched comparison** uses at most one mature event per exposed merchant, from day 14 onward. Controls have no observed qualifying run in the full window. The deterministic pseudo-day is 14 plus merchant ID modulo 69. Control time is the first eligible attempt at or after that pseudo-day. Rank-pair by size tier and index week, ordered by index time then merchant ID. Keep the overlap. Of 197 eligible exposed merchants, 138 match. Estimate paired risk difference with a 10,000-draw percentile bootstrap over matched pairs, seed 630.
+- **Recovery principal** sums the amount of terminal bank-server-down and route-timeout failures once per payment reference. A success on a later retry removes that payment from principal. Merchant connection failures and business declines are excluded. Multiply by the scenario rate to produce gross recoverable value in INR. Outcomes lack settlement, reversal, fee and customer retry data.
+- **Dashboard scope** uses attempt/terminal date and the run trigger date through the same date dimension. The matched cards are fixed full-period snapshots. The watchlist has a fixed full-window last-seen timestamp for merchants with a selected event. The eligibility figure is terminal principal for the selected dates and merchant scope.
+
+## Limitations and application
+
+The matched association recovers the effect deliberately imposed by simulation. Full-window control selection can introduce look-ahead selection, and tier plus week omit volume trends, merchant tenure and incident exposure. The bootstrap interval represents sample variability conditional on the design, with zero control outcomes in this run. It should not be used as a confidence interval for the UPI network. Production work should define exposure prospectively, adjust for pre-index behavior, track gateway versus merchant failures, account for censoring and estimate incremental settled value with an experiment.

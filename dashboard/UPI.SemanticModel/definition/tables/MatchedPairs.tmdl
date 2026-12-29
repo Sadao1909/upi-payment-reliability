@@ -1,0 +1,50 @@
+table MatchedPairs
+	isHidden
+
+	measure 'Matched Pair Count' = COUNTROWS(MatchedPairs)
+		formatString: #,0
+
+	measure 'Exposed Quiet Rate' = DIVIDE(SUM(MatchedPairs[quiet_exposed]), [Matched Pair Count])
+		formatString: 0.00%
+
+	measure 'Control Quiet Rate' = DIVIDE(SUM(MatchedPairs[quiet_control]), [Matched Pair Count])
+		formatString: 0.00%
+
+	column size_tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: size_tier
+
+	column week
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: week
+
+	column pair_rank
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: pair_rank
+
+	column merchant_id_exposed
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: merchant_id_exposed
+
+	column merchant_id_control
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: merchant_id_control
+
+	column quiet_exposed
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quiet_exposed
+
+	column quiet_control
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quiet_control
+
+	partition MatchedPairs = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "\MatchedPairs.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)), Typed = Table.TransformColumnTypes(Nulls, {{"size_tier", type text}, {"week", Int64.Type}, {"pair_rank", Int64.Type}, {"merchant_id_exposed", Int64.Type}, {"merchant_id_control", Int64.Type}, {"quiet_exposed", Int64.Type}, {"quiet_control", Int64.Type}}, "en-US") in Typed
